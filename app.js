@@ -109,22 +109,9 @@
     });
   });
 
-  /* 5. Oral Summary: Local Media Upload / Drag-and-Drop + Synced Script & Slide Cue Deck */
-  const dropzone = document.getElementById('media-dropzone');
-  const fileInput = document.getElementById('media-file-input');
-  const playerWrap = document.getElementById('media-player-wrap');
-  const mediaContainer = document.getElementById('media-element-container');
-  const mediaFileName = document.getElementById('media-file-name');
-  const mediaClearBtn = document.getElementById('media-clear-btn');
-
+  /* 5. Oral Summary: 4-Slide Cue Deck */
   const slideBtns = Array.from(document.querySelectorAll('.slide-cue-btn'));
   const slidePreview = document.getElementById('slide-preview-card');
-  const scriptSegments = Array.from(document.querySelectorAll('.script-segment'));
-  const scriptToggleBtn = document.getElementById('script-toggle-btn');
-  const scriptSegmentsWrap = document.getElementById('script-segments');
-
-  let activeMediaEl = null;
-  let activeObjectUrl = null;
 
   function activateSlide(index) {
     slideBtns.forEach((btn, i) => {
@@ -140,117 +127,9 @@
     });
   }
 
-  function highlightScriptByTime(seconds) {
-    scriptSegments.forEach((seg, idx) => {
-      const start = parseFloat(seg.dataset.start || '0');
-      const end = parseFloat(seg.dataset.end || '999');
-      const inRange = seconds >= start && seconds < end;
-      seg.classList.toggle('is-active', inRange);
-      if (inRange) {
-        activateSlide(idx);
-      }
-    });
-  }
-
-  function clearMedia() {
-    if (activeObjectUrl) {
-      URL.revokeObjectURL(activeObjectUrl);
-      activeObjectUrl = null;
-    }
-    activeMediaEl = null;
-    if (mediaContainer) mediaContainer.innerHTML = '';
-    if (playerWrap) playerWrap.classList.remove('is-loaded');
-    if (dropzone) dropzone.hidden = false;
-    if (fileInput) fileInput.value = '';
-  }
-
-  function loadMediaFile(file) {
-    if (!file) return;
-    clearMedia();
-    const isAudio = file.type.startsWith('audio/');
-    const url = URL.createObjectURL(file);
-    activeObjectUrl = url;
-
-    const el = document.createElement(isAudio ? 'audio' : 'video');
-    el.controls = true;
-    el.preload = 'metadata';
-    el.src = url;
-    el.addEventListener('timeupdate', () => {
-      highlightScriptByTime(el.currentTime);
-    });
-
-    activeMediaEl = el;
-    if (mediaContainer) mediaContainer.appendChild(el);
-    if (mediaFileName) {
-      const mb = (file.size / (1024 * 1024)).toFixed(2);
-      mediaFileName.textContent = file.name + ' (' + mb + ' MB)';
-    }
-    if (dropzone) dropzone.hidden = true;
-    if (playerWrap) playerWrap.classList.add('is-loaded');
-  }
-
-  if (dropzone && fileInput) {
-    dropzone.addEventListener('click', () => fileInput.click());
-    dropzone.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        fileInput.click();
-      }
-    });
-    dropzone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      dropzone.classList.add('is-dragover');
-    });
-    dropzone.addEventListener('dragleave', () => {
-      dropzone.classList.remove('is-dragover');
-    });
-    dropzone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      dropzone.classList.remove('is-dragover');
-      if (e.dataTransfer && e.dataTransfer.files.length > 0) {
-        loadMediaFile(e.dataTransfer.files[0]);
-      }
-    });
-    fileInput.addEventListener('change', () => {
-      if (fileInput.files && fileInput.files.length > 0) {
-        loadMediaFile(fileInput.files[0]);
-      }
-    });
-  }
-
-  if (mediaClearBtn) {
-    mediaClearBtn.addEventListener('click', clearMedia);
-  }
-
   slideBtns.forEach((btn, idx) => {
     btn.addEventListener('click', () => {
       activateSlide(idx);
-      const start = parseFloat(btn.dataset.start || '0');
-      if (activeMediaEl) {
-        activeMediaEl.currentTime = start;
-      }
     });
   });
-
-  scriptSegments.forEach((seg, idx) => {
-    seg.addEventListener('click', () => {
-      scriptSegments.forEach((s) => s.classList.remove('is-active'));
-      seg.classList.add('is-active');
-      activateSlide(idx);
-      const start = parseFloat(seg.dataset.start || '0');
-      if (activeMediaEl) {
-        activeMediaEl.currentTime = start;
-        activeMediaEl.play().catch(() => {});
-      }
-    });
-  });
-
-  if (scriptToggleBtn && scriptSegmentsWrap) {
-    scriptToggleBtn.addEventListener('click', () => {
-      const isHidden = scriptSegmentsWrap.hidden;
-      scriptSegmentsWrap.hidden = !isHidden;
-      scriptToggleBtn.textContent = isHidden ? 'Collapse Script' : 'Expand Script';
-      scriptToggleBtn.setAttribute('aria-expanded', String(isHidden));
-    });
-  }
 })();
