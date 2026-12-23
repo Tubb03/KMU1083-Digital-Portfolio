@@ -53,13 +53,7 @@
     });
   }
 
-  /* 2. Print / Export PDF Button */
-  const printBtn = document.getElementById('print-pdf-btn');
-  if (printBtn) {
-    printBtn.addEventListener('click', () => window.print());
-  }
-
-  /* 3. Interactive GST Causal Pathway Nodes */
+  /* 2. Interactive GST Causal Pathway Nodes */
   const pathwayNodes = Array.from(document.querySelectorAll('.pathway-node'));
   const pathwayDetail = document.getElementById('pathway-detail');
 
